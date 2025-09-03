@@ -1,0 +1,7 @@
+pillow
+numpy
+openocr-python
+onnxruntime
+mss
+requests
+openpyxl

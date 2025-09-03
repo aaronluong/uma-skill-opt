@@ -1,0 +1,108 @@
+# Uma Career Rank Skill Optimizer GUI — README
+
+A lightweight desktop app that scans your on‑screen skill list, builds a value/cost table using your selected affinities, and computes an optimal set of skills under your point budget.
+
+---
+
+## Download & Launch
+
+1. Go to the project’s **Releases** page and download the build for your OS.
+2. Extract (if zipped) and launch the executable/binary.
+
+   * On Windows, you may need to click **More info → Run anyway** if SmartScreen warns.
+
+> No command‑line setup required. The GUI opens directly.
+
+---
+
+## Quick Start
+
+1. **Set Affinities (VERY IMPORTANT):**
+
+   * Use the three rows of dropdowns to select your current affinities:
+
+     * **Surface:** Turf, Dirt
+     * **Style:** Front, Pace, Late, End
+     * **Distance:** Sprint, Mile, Medium, Long
+   * Choose among **S‑A**, **B‑C**, **D‑F**, **G** for each.
+     **Why?** Point values for skills depend on these selections. If affinities are wrong, results will be wrong.
+
+2. **Enter Budget:**
+
+   * In **Point Budget**, type the total skill points you have available (integer only).
+
+3. **Start Scanning:**
+
+   * Click **Activate**. The button turns into **Stop**.
+   * Bring your game/app window to the front and **scroll through your skills list** so every skill you own becomes visible at least once.
+     As the OCR reads, the left preview panel will populate line‑by‑line.
+
+4. **Stop & Solve:**
+
+   * After you’ve scrolled through **all** relevant skills, click **Stop**.
+   * The app immediately runs the optimizer and shows the **optimal selection** in the right panel.
+
+5. **Reset (optional):**
+
+   * Click **Reset** to clear the preview and selections, and start again.
+
+---
+
+## Interpreting the UI
+
+* **Left: Scan Output (Preview)** — Read‑only lines that appear while scanning; each line reflects what the OCR recognized.
+* **Right: dpSolve Result** — After **Stop**, this shows the chosen skills, total value, and total cost within your budget.
+* **Activate/Stop** — Toggles the live scanner. **Stop** triggers the solver.
+
+---
+
+## How It Works (Short)
+
+* The scanner uses OCR on the visible part of your screen to read skill names and nearby numeric costs.
+* Skill names are fuzzy‑matched against a known key list. If a **◎** variant is detected by OCR, it’s normalized to the **○** variant for processing (scan typically yields **○** names).
+* **◎** costs are extrapolated from **○** costs with the same ratios used in the tooling:
+
+  * "Straightaways"/"Corners": ◎ ≈ ○ × (270/130)
+  * Otherwise: ◎ ≈ ○ × (200/90)
+* A LUT (lookup table) converts skill names → values. The values are selected using your dropdown **affinities** (S‑A/B‑C/D‑F/G), so set these correctly first.
+* The solver computes the best combination under your budget and handles **mutually exclusive** pairs correctly.
+
+---
+
+## Tips for Accurate Scanning
+
+* Keep the skill list clear, with text at a readable size.
+* Scroll slowly so each skill stays visible long enough to be captured.
+* Avoid overlays, tooltips, or popups covering the skill names or costs.
+* If the preview looks wrong, **Reset**, adjust the window/zoom, and try again.
+
+---
+
+## Troubleshooting
+
+* **No skills appear in preview:** Ensure the window with the skills list is visible, to the left of the screen, and not occluded. Try increasing text size/zoom.
+* **Weird characters or mismatches:** This is normal with OCR. Scroll steadily; the app consolidates matches over time.
+* **Budget won’t accept input:** The budget field only accepts integers.
+* **Results look off:** Re‑check your **affinity** selections in the dropdowns; values depend on these.
+
+---
+
+## Credits & References
+
+* **Dynamic programming (0/1 Knapsack) implementation:** Based on the Wikipedia pseudocode, adapted here.
+  [https://en.wikipedia.org/wiki/Knapsack\_problem#0-1\_knapsack\_problem](https://en.wikipedia.org/wiki/Knapsack_problem#0-1_knapsack_problem)
+* **Mutually exclusive items modeling:** Inspired by this Stack Overflow discussion.
+  [https://stackoverflow.com/questions/38582366/knapsack-with-mutually-exclusive-items](https://stackoverflow.com/questions/38582366/knapsack-with-mutually-exclusive-items)
+* **Skill value lookup table:**
+
+  * Google Sheet reference used for value mapping:
+    [https://docs.google.com/spreadsheets/d/1AAZCVDMiCozDNKte-5JYSm7SWUeVJ0o87i1iDY1bnWM/edit?gid=2001243391#gid=2001243391](https://docs.google.com/spreadsheets/d/1AAZCVDMiCozDNKte-5JYSm7SWUeVJ0o87i1iDY1bnWM/edit?gid=2001243391#gid=2001243391)
+  * Additional reference: [https://umsatei.com/](https://umsatei.com/)
+
+> This application is not affiliated with or endorsed by the authors/hosts of the referenced materials. All trademarks and content belong to their respective owners.
+
+---
+
+## Privacy Note
+
+OCR is performed **locally** on your machine against what’s visible on your screen while scanning. No skill names or screenshots are uploaded by the app.

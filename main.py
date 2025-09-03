@@ -13,6 +13,8 @@ import numpy as np
 import openpyxl
 import os
 import sys
+import psutil
+import pywinctl as pwc
 if getattr(sys, 'frozen', False):
     basePath = sys._MEIPASS
     os.chdir(basePath)
@@ -20,10 +22,30 @@ else:
     basePath = os.path.dirname(os.path.abspath(__file__))
 
 pathify = lambda p: os.path.join(basePath,p)
-
+def grab_window(window):
+    # window.box is (left, top, width, height)
+    left, top, width, height = window.box
+    # print(left,top,width,height)
+    with mss() as sct:
+        monitor = {'left': left, 'top': top, 'width': width, 'height': height}
+        sct_img = sct.grab(monitor)
+        return np.array(sct_img)
 # ---------- helpers you can put near the top of your GUI file ----------
 gradeToIndex = {"S-A": 0, "B-C": 1, "D-F": 2, "G": 3}
+def find_window_by_process_name(proc_name):
+    # 1) find the PID for your executable
+    for proc in psutil.process_iter(['pid','name']):
+        if proc_name.lower() in proc.info['name'].lower():
+            pid = proc.info['pid']
+            break
+    else:
+        return None
 
+    # 2) get all top‑level windows owned by that PID
+    wins = [val for val in pwc.getAllWindows() if val.getPID() == pid]
+    if len(wins) == 0:
+        return None
+    return wins[0] 
 def buildAffinitiesFromDropdowns(gradeSelections):
     """
     gradeSelections is the dict from _collectSelections().
@@ -121,7 +143,7 @@ def parseNearbyNumbers(tokens, startIdx, endIdx):
 
 
 class App(tk.Tk):
-    def __init__(self):
+    def __init__(self,win):
         super().__init__()
         self.title("Scanner + DPSolve")
         self.geometry("760x560")
@@ -132,6 +154,7 @@ class App(tk.Tk):
         self.stopEvent = None
         self.scanThread = None
         self.isRunning = False
+        self.win=win
         self.engine = OpenOCR(backend='onnx', device='cpu')
 
         self.gradeOptions = ["S-A", "B-C", "D-F", "G"]
@@ -464,11 +487,10 @@ class App(tk.Tk):
 
         while not stopEvent.is_set():
             try:
-                monitor = {'top': 0, 'left': 0, 'height': 1080, 'width': 1920}
-                im = np.array(sct.grab(monitor))
+                im = grab_window(self.win)
                 arr = cvt(im)
                 # crop (your example blanked the RHS; adjust as needed)
-                arr[:, 1200:] = 0
+                arr[:, arr.shape[1]//2:] = 0
 
                 # OCR
                 transcription = self.engine(img_numpy=arr)
@@ -495,5 +517,10 @@ class App(tk.Tk):
         # When we exit, nothing else to do here; dpSolve handles final aggregation.
 
 if __name__ == "__main__":
-    app = App()
+    print('Looking for uma musume exe')
+    while win is None:
+        win = find_window_by_process_name('umamusume')
+        time.sleep(1)
+    print('found uma musume')
+    app = App(win)
     app.mainloop()

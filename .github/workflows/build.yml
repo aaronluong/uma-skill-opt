@@ -41,12 +41,12 @@ jobs:
         if: runner.os == 'Windows'
         uses: actions/upload-artifact@v4
         with:
-          name: umatrain-windows
+          name: umaskillopt-windows
           path: dist/umaskillopt.exe
 
       - name: Upload Linux binary
         if: runner.os == 'Linux'
         uses: actions/upload-artifact@v4
         with:
-          name: umatrain-linux
+          name: umaskillopt-linux
           path: dist/umaskillopt
